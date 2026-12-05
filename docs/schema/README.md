@@ -2,7 +2,7 @@
 
 The one file an app owner edits. It describes what the app needs in one environment. devEZ turns it into AWS resources.
 
-[← Back to repo README](../../README.md) · [Schema](../../schema/v1/devez.schema.json) · [Example](../../examples/devez.example.yaml)
+[← Back to repo README](../../README.md) · [Schema](../../schema/v1/) · [Example](../../examples/devez.example.yaml)
 
 ## Where it lives
 
@@ -73,6 +73,19 @@ aws ssm put-parameter --type SecureString \
 ```bash
 check-jsonschema --schemafile schema/v1/devez.schema.json envs/dev/devez.yaml
 ```
+
+## Schema files
+
+The schema is split into small files that reference each other with `$ref`:
+
+| File | Covers |
+|---|---|
+| `devez.schema.json` | Top level: `version`, `app`, `env`, `aws`, and links to the files below |
+| `api.schema.json` | `api` block (throttle, WAF) |
+| `function.schema.json` | One entry under `functions` |
+| `common.schema.json` | Shared pieces, e.g. `throttle` |
+
+A new module (RDS, EC2) gets its own file here, plus one `$ref` line in `devez.schema.json`. Always validate against `devez.schema.json`; it pulls in the rest.
 
 ## Schema versions
 

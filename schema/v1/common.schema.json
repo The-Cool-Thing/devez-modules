@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shared definitions",
+  "$defs": {
+    "throttle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rate",
+        "burst"
+      ],
+      "properties": {
+        "rate": {
+          "description": "Requests per second.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "burst": {
+          "description": "Max burst size.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

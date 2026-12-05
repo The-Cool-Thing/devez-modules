@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "api",
+  "description": "API Gateway and WAF settings for the app.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "domain": {
+      "description": "Optional custom domain for the API.",
+      "type": "string",
+      "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}$"
+    },
+    "throttle": {
+      "description": "Default throttle for all routes.",
+      "$ref": "common.schema.json#/$defs/throttle"
+    },
+    "waf": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ip_rate_limit": {
+          "description": "Max requests per IP per 5 minutes.",
+          "type": "integer",
+          "minimum": 10,
+          "default": 1000
+        },
+        "common_rules": {
+          "description": "Enable AWS managed common rule set.",
+          "type": "boolean",
+          "default": true
+        },
+        "bot_control": {
+          "description": "Enable AWS Bot Control (extra cost).",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

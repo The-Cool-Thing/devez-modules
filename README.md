@@ -25,7 +25,7 @@ The app's code is **not** here or in the infra repo. It stays in the app owner's
 ```
 devez-modules/
   modules/      Terraform modules, one folder each
-  schema/v1/    JSON schema for devez.yaml (one folder per schema version)
+  schema/v1/    JSON schema for devez.yaml, split into one file per section
   examples/     Example devez.yaml
   docs/         Detailed docs, same folder layout as modules/
 ```

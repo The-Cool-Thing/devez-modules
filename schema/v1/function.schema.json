@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "function",
+  "description": "One Lambda function exposed as a route on the API.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "image",
+    "route"
+  ],
+  "properties": {
+    "image": {
+      "description": "ECR repo name for this function's image.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._/-][a-z0-9]+)*$"
+    },
+    "route": {
+      "description": "HTTP method and path, e.g. 'GET /tickets/{id}'.",
+      "type": "string",
+      "pattern": "^(GET|POST|PUT|PATCH|DELETE|ANY) /[A-Za-z0-9/{}+_.-]*$"
+    },
+    "auth": {
+      "enum": [
+        "none",
+        "cognito"
+      ],
+      "default": "none"
+    },
+    "memory": {
+      "description": "MB.",
+      "type": "integer",
+      "minimum": 128,
+      "maximum": 10240,
+      "default": 256
+    },
+    "timeout": {
+      "description": "Seconds. Capped at 29 because API Gateway cuts off at 29s by default.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 29,
+      "default": 10
+    },
+    "throttle": {
+      "description": "Overrides api.throttle for this route.",
+      "$ref": "common.schema.json#/$defs/throttle"
+    },
+    "reserved_concurrency": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "secrets": {
+      "description": "Secret names. Read from /{app}/{env}/{function}/{name}.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+    },
+    "env_vars": {
+      "description": "Plain (non-secret) environment variables.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}
