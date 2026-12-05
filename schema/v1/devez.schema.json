@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/The-Cool-Thing/devez-modules/schema/v1/devez.schema.json",
+  "title": "devez.yaml",
+  "description": "devEZ config for one app in one environment. Schema version 1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "app", "env", "aws", "functions"],
+  "properties": {
+    "version": {
+      "description": "Schema version. Bump only on breaking changes.",
+      "const": 1
+    },
+    "app": {
+      "description": "App name. Lowercase, used in every resource name. Max 20 chars.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,19}$"
+    },
+    "env": {
+      "description": "Environment.",
+      "enum": ["dev", "prd"]
+    },
+    "aws": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["account_id", "region"],
+      "properties": {
+        "account_id": {
+          "description": "12-digit AWS account ID, quoted.",
+          "type": "string",
+          "pattern": "^[0-9]{12}$"
+        },
+        "region": {
+          "description": "AWS region, e.g. ap-south-1.",
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[a-z]+)+-[0-9]$"
+        }
+      }
+    },
+    "api": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "description": "Optional custom domain for the API.",
+          "type": "string",
+          "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}$"
+        },
+        "throttle": {
+          "description": "Default throttle for all routes.",
+          "$ref": "#/$defs/throttle"
+        },
+        "waf": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ip_rate_limit": {
+              "description": "Max requests per IP per 5 minutes.",
+              "type": "integer",
+              "minimum": 10,
+              "default": 1000
+            },
+            "common_rules": {
+              "description": "Enable AWS managed common rule set.",
+              "type": "boolean",
+              "default": true
+            },
+            "bot_control": {
+              "description": "Enable AWS Bot Control (extra cost).",
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    "functions": {
+      "description": "Map of function name to function config. Name max 30 chars.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,29}$" },
+      "additionalProperties": { "$ref": "#/$defs/function" }
+    }
+  },
+  "$defs": {
+    "throttle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rate", "burst"],
+      "properties": {
+        "rate": { "description": "Requests per second.", "type": "integer", "minimum": 1 },
+        "burst": { "description": "Max burst size.", "type": "integer", "minimum": 1 }
+      }
+    },
+    "function": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image", "route"],
+      "properties": {
+        "image": {
+          "description": "ECR repo name for this function's image.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+([._/-][a-z0-9]+)*$"
+        },
+        "route": {
+          "description": "HTTP method and path, e.g. 'GET /tickets/{id}'.",
+          "type": "string",
+          "pattern": "^(GET|POST|PUT|PATCH|DELETE|ANY) /[A-Za-z0-9/{}+_.-]*$"
+        },
+        "auth": {
+          "enum": ["none", "cognito"],
+          "default": "none"
+        },
+        "memory": {
+          "description": "MB.",
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 10240,
+          "default": 256
+        },
+        "timeout": {
+          "description": "Seconds. Capped at 29 because API Gateway cuts off at 29s by default.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 29,
+          "default": 10
+        },
+        "throttle": {
+          "description": "Overrides api.throttle for this route.",
+          "$ref": "#/$defs/throttle"
+        },
+        "reserved_concurrency": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "secrets": {
+          "description": "Secret names. Read from /{app}/{env}/{function}/{name}.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" }
+        },
+        "env_vars": {
+          "description": "Plain (non-secret) environment variables.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    }
+  }
+}

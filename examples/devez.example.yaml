@@ -1,0 +1,25 @@
+version: 1
+
+app: mytickits
+env: dev
+aws:
+  account_id: "123456789012"
+  region: ap-south-1
+
+api:
+  throttle: { rate: 100, burst: 200 }
+  waf:
+    ip_rate_limit: 1000
+    common_rules: true
+    bot_control: false
+
+functions:
+  hello:
+    image: hello
+    route: GET /hello
+    auth: none
+    memory: 256
+    timeout: 10
+    throttle: { rate: 20, burst: 40 }
+    secrets: [db_url]
+    env_vars: { LOG_LEVEL: info }

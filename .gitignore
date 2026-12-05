@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# JetBrains IDE
+.idea/
+
+# OpenTofu / Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
