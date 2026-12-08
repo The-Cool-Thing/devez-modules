@@ -1,0 +1,15 @@
+{
+  "name": "hello-lambda",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal TypeScript Lambda for testing devEZ. Responds to GET /hello.",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node test/invoke.js"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

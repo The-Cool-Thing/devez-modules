@@ -26,7 +26,7 @@ The app's code is **not** here or in the infra repo. It stays in the app owner's
 devez-modules/
   modules/      Terraform modules, one folder each
   schema/v1/    JSON schema for devez.yaml, split into one file per section
-  examples/     Example devez.yaml
+  examples/     Example devez.yaml + hello-lambda (template function)
   docs/         Detailed docs, same folder layout as modules/
 ```
 
@@ -35,8 +35,21 @@ devez-modules/
 | Module | What it creates | Status | Docs |
 |---|---|---|---|
 | `ecr-repo` | ECR repo for one function's container images | Ready (v0.1.0) | [docs/modules/ecr-repo](docs/modules/ecr-repo/README.md) |
-| `api` | REST API Gateway + WAF for one app in one env | Planned | – |
-| `lambda-route` | Lambda (from image) + route on the API | Planned | – |
+| `lambda-function` | One Lambda from a container image, with its IAM role and logs. No route | In progress | – |
+| `api` | REST API Gateway with **all** routes, stage, throttling, WAF and invoke permissions | Planned | – |
+
+### Why `api` builds all routes
+
+A REST API must be re-deployed every time a route changes. If each function added its own route, nothing would know when to re-deploy, and new routes wouldn't go live. So `lambda-function` only creates the Lambda, and `api` takes the full list of functions, builds every route as one OpenAPI spec, and re-deploys automatically whenever that spec changes.
+
+Order of use: `ecr-repo` → `lambda-function` → `api`.
+
+## Examples
+
+| Example | What it is | Docs |
+|---|---|---|
+| `examples/devez.example.yaml` | A complete `devez.yaml` | [docs/schema](docs/schema/README.md) |
+| `examples/hello-lambda` | Minimal TypeScript Lambda used to test devEZ | [docs/examples/hello-lambda](docs/examples/hello-lambda/README.md) |
 
 ## Config file
 
