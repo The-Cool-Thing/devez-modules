@@ -35,7 +35,7 @@ devez-modules/
 | Module | What it creates | Status | Docs |
 |---|---|---|---|
 | `ecr-repo` | ECR repo for one function's container images | Ready (v0.1.0) | [docs/modules/ecr-repo](docs/modules/ecr-repo/README.md) |
-| `lambda-function` | One Lambda from a container image, with its IAM role and logs. No route | In progress | – |
+| `lambda-function` | One Lambda from a container image, with its IAM role, logs and `live` alias. No route | Ready (v0.2.0) | [docs/modules/lambda-function](docs/modules/lambda-function/README.md) |
 | `api` | REST API Gateway with **all** routes, stage, throttling, WAF and invoke permissions | Planned | – |
 
 ### Why `api` builds all routes
