@@ -18,6 +18,11 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "enabled": {
+          "description": "Create a WAF for this API. Turn off to save the fixed monthly WAF cost (e.g. sandbox/dev). Throttling still applies.",
+          "type": "boolean",
+          "default": true
+        },
         "ip_rate_limit": {
           "description": "Max requests per IP per 5 minutes.",
           "type": "integer",

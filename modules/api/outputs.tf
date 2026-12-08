@@ -14,11 +14,11 @@ output "stage_name" {
 }
 
 output "waf_acl_arn" {
-  description = "WAF web ACL ARN."
-  value       = aws_wafv2_web_acl.this.arn
+  description = "WAF web ACL ARN. null when waf.enabled = false."
+  value       = one(aws_wafv2_web_acl.this[*].arn)
 }
 
 output "waf_acl_name" {
-  description = "WAF web ACL name, for finding it in the console."
-  value       = aws_wafv2_web_acl.this.name
+  description = "WAF web ACL name, for finding it in the console. null when waf.enabled = false."
+  value       = one(aws_wafv2_web_acl.this[*].name)
 }

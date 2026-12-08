@@ -55,6 +55,7 @@ variable "throttle" {
 variable "waf" {
   description = "WAF settings."
   type = object({
+    enabled       = optional(bool, true)    # false = no WAF at all (saves its fixed monthly cost)
     ip_rate_limit = optional(number, 1000)  # requests per IP per 5 minutes
     common_rules  = optional(bool, true)    # AWS managed common attack rules
     bot_control   = optional(bool, false)   # AWS Bot Control (extra cost)

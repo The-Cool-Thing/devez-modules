@@ -36,6 +36,7 @@ Each route's Lambda must already exist. Use the [lambda-function](../lambda-func
 | `env` | string | required | `dev` or `prd`. Also the stage name in the URL |
 | `routes` | map(object) | required | One per function, see below |
 | `throttle` | object | `{rate=100, burst=200}` | Default for all routes |
+| `waf.enabled` | bool | `true` | `false` = no WAF at all. Saves its fixed monthly cost. Throttling still applies |
 | `waf.ip_rate_limit` | number | `1000` | Max requests per IP per 5 minutes |
 | `waf.common_rules` | bool | `true` | AWS common attack rules |
 | `waf.bot_control` | bool | `false` | AWS Bot Control (extra cost) |
@@ -58,7 +59,7 @@ Each `routes` entry:
 | `api_url` | You, frontend, tests. Append the path: `<api_url>/hello` |
 | `rest_api_id` | Debugging |
 | `stage_name` | Debugging |
-| `waf_acl_arn` / `waf_acl_name` | Finding the WAF in the console, checking blocked requests |
+| `waf_acl_arn` / `waf_acl_name` | Finding the WAF in the console, checking blocked requests. `null` when WAF is off |
 
 ## Design decisions
 
@@ -75,6 +76,10 @@ Each `routes` entry:
 **Permissions scoped per route.** A function can only be invoked by its own method and path, with `{params}` as wildcards.
 
 **Duplicate routes are rejected.** If two functions declare the same method and path, `plan` fails with a clear error.
+
+**WAF can be turned off (`waf.enabled: false`).** A WAF has a fixed monthly cost (web ACL + each rule) even with zero traffic. For sandbox/dev that's usually not worth it. Turn it on for anything public in `prd`. With WAF off, API Gateway throttling still protects your Lambda bill, but nothing blocks a single abusive IP or common attacks.
+
+**Upgrade-safe.** `moved` blocks in the module mean apps upgrading from v0.5 or earlier with WAF on keep their existing WAF: no delete and recreate.
 
 ### Throttling vs WAF: they do different jobs
 
@@ -97,7 +102,7 @@ You need both. Throttling alone lets one bot use up the limit for everyone.
 
 ```hcl
 module "api" {
-  source = "git::https://github.com/The-Cool-Thing/devez-modules.git//modules/api?ref=v0.3.0"
+  source = "git::https://github.com/The-Cool-Thing/devez-modules.git//modules/api?ref=v0.6.0"
 
   app = local.cfg.app
   env = local.cfg.env

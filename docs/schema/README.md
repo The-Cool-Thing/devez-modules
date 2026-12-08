@@ -34,6 +34,7 @@ One file per environment in the app's infra repo:
 |---|---|---|
 | `domain` | none | Custom domain, e.g. `api.mytickits.com` |
 | `throttle.rate` / `throttle.burst` | – | Default limit for all routes (requests/sec) |
+| `waf.enabled` | `true` | `false` = no WAF. Saves its fixed monthly cost. Use for sandbox/dev |
 | `waf.ip_rate_limit` | `1000` | Max requests per IP per 5 minutes. Min 10 |
 | `waf.common_rules` | `true` | AWS managed rules for common attacks |
 | `waf.bot_control` | `false` | AWS Bot Control. Costs extra |

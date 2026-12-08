@@ -138,9 +138,12 @@ resource "aws_lambda_permission" "this" {
 
 # ---------------------------------------------------------------------------
 # WAF: blocks abusive IPs and common attacks before they reach the API.
+# Only created when waf.enabled = true (the default).
 # ---------------------------------------------------------------------------
 
 resource "aws_wafv2_web_acl" "this" {
+  count = var.waf.enabled ? 1 : 0
+
   name  = "${local.name}-api"
   scope = "REGIONAL"
 
@@ -240,6 +243,20 @@ resource "aws_wafv2_web_acl" "this" {
 }
 
 resource "aws_wafv2_web_acl_association" "this" {
+  count = var.waf.enabled ? 1 : 0
+
   resource_arn = aws_api_gateway_stage.this.arn
-  web_acl_arn  = aws_wafv2_web_acl.this.arn
+  web_acl_arn  = aws_wafv2_web_acl.this[0].arn
+}
+
+# Upgrading from v0.5 or earlier: the WAF moved to index [0] when `count` was added.
+# These blocks tell OpenTofu it's the same resource, so apps that keep WAF on don't get it deleted and recreated.
+moved {
+  from = aws_wafv2_web_acl.this
+  to   = aws_wafv2_web_acl.this[0]
+}
+
+moved {
+  from = aws_wafv2_web_acl_association.this
+  to   = aws_wafv2_web_acl_association.this[0]
 }
