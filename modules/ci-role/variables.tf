@@ -28,6 +28,18 @@ variable "github_repository" {
   }
 }
 
+variable "github_owner_id" {
+  description = "Numeric GitHub owner (org/user) ID. Set together with github_repository_id for repos created after mid-2026, which use GitHub's immutable subject format. Find it with: gh api repos/<owner>/<repo> --jq .owner.id"
+  type        = number
+  default     = null
+}
+
+variable "github_repository_id" {
+  description = "Numeric GitHub repository ID. Set together with github_owner_id. Find it with: gh api repos/<owner>/<repo> --jq .id"
+  type        = number
+  default     = null
+}
+
 variable "branches" {
   description = "Branches allowed to deploy."
   type        = list(string)

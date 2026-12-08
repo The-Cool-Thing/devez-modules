@@ -11,6 +11,21 @@ locals {
   region     = data.aws_region.current.region
 
   oidc_provider_arn = var.create_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : var.oidc_provider_arn
+
+  # GitHub has two subject formats:
+  #   classic   (repos created before mid-2026): repo:<owner>/<repo>
+  #   immutable (newer repos, or opted in):      repo:<owner>@<owner_id>/<repo>@<repo_id>
+  # The immutable one can't be hijacked by someone recreating a repo with the same name.
+  use_immutable_subject = var.github_owner_id != null && var.github_repository_id != null
+  repo_owner            = split("/", var.github_repository)[0]
+  repo_name             = split("/", var.github_repository)[1]
+
+  subject_prefix = (local.use_immutable_subject
+    ? "repo:${local.repo_owner}@${var.github_owner_id}/${local.repo_name}@${var.github_repository_id}"
+    : "repo:${var.github_repository}"
+  )
+
+  trusted_subjects = [for b in var.branches : "${local.subject_prefix}:ref:refs/heads/${b}"]
 }
 
 data "aws_caller_identity" "current" {}
@@ -47,9 +62,7 @@ resource "aws_iam_role" "this" {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           # Exact match: this repo, these branches. Nothing else.
-          "token.actions.githubusercontent.com:sub" = [
-            for b in var.branches : "repo:${var.github_repository}:ref:refs/heads/${b}"
-          ]
+          "token.actions.githubusercontent.com:sub" = local.trusted_subjects
         }
       }
     }]
@@ -61,6 +74,11 @@ resource "aws_iam_role" "this" {
     precondition {
       condition     = var.create_oidc_provider || var.oidc_provider_arn != null
       error_message = "Set oidc_provider_arn when create_oidc_provider = false."
+    }
+
+    precondition {
+      condition     = (var.github_owner_id == null) == (var.github_repository_id == null)
+      error_message = "Set both github_owner_id and github_repository_id, or neither."
     }
   }
 }
