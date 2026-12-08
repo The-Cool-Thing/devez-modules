@@ -37,12 +37,13 @@ devez-modules/
 | `ecr-repo` | ECR repo for one function's container images | Ready (v0.1.0) | [docs/modules/ecr-repo](docs/modules/ecr-repo/README.md) |
 | `lambda-function` | One Lambda from a container image, with its IAM role, logs and `live` alias. No route | Ready (v0.2.0) | [docs/modules/lambda-function](docs/modules/lambda-function/README.md) |
 | `api` | REST API Gateway with **all** routes, stage, throttling, WAF and invoke permissions | Ready (v0.3.0) | [docs/modules/api](docs/modules/api/README.md) |
+| `ci-role` | Lets one GitHub repo deploy one app/env via OIDC. No stored AWS keys | Ready (v0.4.0) | [docs/modules/ci-role](docs/modules/ci-role/README.md) |
 
 ### Why `api` builds all routes
 
 A REST API must be re-deployed every time a route changes. If each function added its own route, nothing would know when to re-deploy, and new routes wouldn't go live. So `lambda-function` only creates the Lambda, and `api` takes the full list of functions, builds every route as one OpenAPI spec, and re-deploys automatically whenever that spec changes.
 
-Order of use: `ecr-repo` → `lambda-function` → `api`.
+Order of use: `ecr-repo` → `lambda-function` → `api`. `ci-role` is independent and can be added any time.
 
 ## Examples
 
