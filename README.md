@@ -35,11 +35,11 @@ devez-modules/
 
 | Module | What it creates | Status | Docs |
 |---|---|---|---|
-| `ecr-repo` | ECR repo for one function's container images | Ready (v0.1.0) | [docs/modules/ecr-repo](docs/modules/ecr-repo/README.md) |
+| `ecr-repo` | ECR repo for one function's container images | Ready (v0.9.0) | [docs/modules/ecr-repo](docs/modules/ecr-repo/README.md) |
 | `lambda-function` | One Lambda, created from the placeholder image, with its IAM role, logs and `live` alias. No route | Ready (v0.8.0) | [docs/modules/lambda-function](docs/modules/lambda-function/README.md) |
 | `api` | REST API Gateway with **all** routes, stage, throttling, WAF and invoke permissions | Ready (v0.6.0) | [docs/modules/api](docs/modules/api/README.md) |
 | `ci-role` | Lets one GitHub repo deploy one app/env via OIDC. No stored AWS keys | Ready (v0.5.0) | [docs/modules/ci-role](docs/modules/ci-role/README.md) |
-| `placeholder` | ECR repo for the placeholder image every new Lambda starts with. One per AWS account | Ready (v0.7.0) | [docs/modules/placeholder](docs/modules/placeholder/README.md) |
+| `placeholder` | ECR repo for the placeholder image every new Lambda starts with. One per AWS account | Ready (v0.9.0) | [docs/modules/placeholder](docs/modules/placeholder/README.md) |
 
 ### Why `api` builds all routes
 

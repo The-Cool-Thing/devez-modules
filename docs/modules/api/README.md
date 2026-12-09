@@ -96,6 +96,7 @@ You need both. Throttling alone lets one bot use up the limit for everyone.
 - **Request body limit.** AWS common rules block request bodies over 8 KB by default. Fine for JSON APIs. If you later need uploads, that rule needs an exception.
 - **WAF rate limit is approximate.** WAF counts in short intervals, so blocking can start a few seconds late.
 - **No access logs yet.** They need a one-time account-level setting (API Gateway CloudWatch role). Planned for the bootstrap repo.
+- **New route returns 403 "Missing Authentication Token" right after apply.** That's API Gateway's answer for an unknown path. A new deployment takes a few seconds to reach every node: wait ~30 seconds and retry.
 - **API Gateway's own timeout is 29 seconds.** That's why the schema caps `timeout` at 29.
 
 ## Example

@@ -34,6 +34,7 @@ Answers every request with **503** and:
 |---|---|---|
 | ECR repo | `devez/placeholder` | Holds the placeholder image |
 | Lifecycle policy | – | Keeps the last 5 versions |
+| Repository policy | – | Lets any Lambda in the account pull the placeholder (since v0.9.0) |
 
 ## Inputs
 
@@ -95,6 +96,6 @@ After that, normal `tofu apply` works for every new function.
 
 ```hcl
 module "placeholder" {
-  source = "git::https://github.com/The-Cool-Thing/devez-modules.git//modules/placeholder?ref=v0.7.0"
+  source = "git::https://github.com/The-Cool-Thing/devez-modules.git//modules/placeholder?ref=v0.9.0"
 }
 ```

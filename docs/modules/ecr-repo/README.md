@@ -14,6 +14,7 @@ Our Lambdas run from container images, not zip files. A Lambda can't be created 
 |---|---|
 | `aws_ecr_repository` | The repo CI pushes images to |
 | `aws_ecr_lifecycle_policy` | Deletes old images automatically |
+| `aws_ecr_repository_policy` | Lets Lambda pull images, only for this app/env's functions (`{app}-{env}-*`) |
 
 ## Inputs
 
@@ -52,19 +53,23 @@ It's free and needs no key management. Switch to KMS only if a customer requires
 1. Untagged images are deleted after 7 days. These are leftovers from failed or replaced builds.
 2. Only the last `keep_last` images are kept.
 
+**Lambda's permission to pull is written into the repo (since v0.9.0).**
+To run an image, Lambda needs a policy on the ECR repo allowing it to pull. AWS adds one silently, but only when someone allowed to change repo policies (like an admin) points a Lambda at the repo. Our CI role deliberately can't change repo policies, so a function created from the placeholder and then deployed by CI failed with "Lambda does not have permission to access the ECR image". The module now writes the policy itself, scoped to `arn:aws:lambda:<region>:<account>:function:{app}-{env}-*`, so it works no matter who creates the function.
+
 **`force_delete` is on only for `dev`.**
 In `dev` you can tear everything down freely. In `prd` the repo can't be deleted by accident while it still has images.
 
 ## Gotchas
 
 - **Don't set `keep_last` too low.** If a Lambda's current image gets deleted by the cleanup rule, the Lambda breaks. Keep it above how many versions back you'd ever roll back.
+- **"Lambda does not have permission to access the ECR image"** in CI: the repo policy is missing. Use v0.9.0 or later and `tofu apply`.
 - **You can't push the same tag twice.** That's on purpose. Use a new tag (commit SHA) for every build.
 
 ## Example
 
 ```hcl
 module "ecr" {
-  source   = "git::https://github.com/The-Cool-Thing/devez-modules.git//modules/ecr-repo?ref=v0.1.0"
+  source   = "git::https://github.com/The-Cool-Thing/devez-modules.git//modules/ecr-repo?ref=v0.9.0"
   for_each = local.cfg.functions
 
   app          = local.cfg.app
