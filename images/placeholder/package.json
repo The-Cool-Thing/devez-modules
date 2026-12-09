@@ -1,0 +1,15 @@
+{
+  "name": "devez-placeholder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Image every new devEZ Lambda starts with, until CI deploys the real code.",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node test/invoke.js"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
