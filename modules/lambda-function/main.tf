@@ -15,20 +15,6 @@ data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 # ---------------------------------------------------------------------------
-# Image: on first create, use the newest image in the repo.
-# After that, CI deploys new images and Terraform ignores the image (see lifecycle below).
-# ---------------------------------------------------------------------------
-
-data "aws_ecr_repository" "this" {
-  name = var.ecr_repository_name
-}
-
-data "aws_ecr_image" "latest" {
-  repository_name = var.ecr_repository_name
-  most_recent     = true
-}
-
-# ---------------------------------------------------------------------------
 # Logs: created before the Lambda, so we control retention.
 # ---------------------------------------------------------------------------
 
@@ -89,7 +75,8 @@ resource "aws_lambda_function" "this" {
   role          = aws_iam_role.this.arn
 
   package_type  = "Image"
-  image_uri     = "${data.aws_ecr_repository.this.repository_url}@${data.aws_ecr_image.latest.image_digest}"
+  # Created from the placeholder (or any image you pass). CI swaps in the real code on first deploy.
+  image_uri     = var.initial_image_uri
   architectures = [var.architecture]
 
   memory_size                    = var.memory
@@ -110,7 +97,7 @@ resource "aws_lambda_function" "this" {
   tags = local.tags
 
   lifecycle {
-    # CI owns the code. Terraform must never roll it back to the image picked at creation.
+    # CI owns the code. Terraform must never roll it back to the placeholder it was created with.
     ignore_changes = [image_uri]
   }
 

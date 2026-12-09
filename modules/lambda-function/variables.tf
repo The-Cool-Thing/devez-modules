@@ -28,9 +28,14 @@ variable "name" {
   }
 }
 
-variable "ecr_repository_name" {
-  description = "ECR repo holding this function's images, e.g. sandbox/dev/hello. Must already contain at least one image."
+variable "initial_image_uri" {
+  description = "Image the Lambda is CREATED with, usually the placeholder module's image_uri. Only used on first create: after that CI deploys the real code and Terraform ignores the image."
   type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]{12}\\.dkr\\.ecr\\.[a-z0-9-]+\\.amazonaws\\.com/.+[:@].+$", var.initial_image_uri))
+    error_message = "initial_image_uri must be an ECR image URI with a tag or digest, e.g. <account>.dkr.ecr.<region>.amazonaws.com/devez/placeholder:v1"
+  }
 }
 
 variable "architecture" {

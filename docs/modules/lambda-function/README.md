@@ -10,7 +10,7 @@ ECR stores the image, but nothing runs it. This module creates the thing that ru
 
 ## Before you use it
 
-The ECR repo must already contain **at least one image**. AWS can't create an image-based Lambda without one. Build and push first (see [hello-lambda](../../examples/hello-lambda/README.md)).
+The account needs the **placeholder image** (set up once per account, see [placeholder](../placeholder/README.md)). New Lambdas are created from it, so you never push an image by hand before `tofu apply`. CI swaps in the real code on the first deploy.
 
 ## What it creates
 
@@ -29,7 +29,7 @@ The ECR repo must already contain **at least one image**. AWS can't create an im
 | `app` | string | required | App name |
 | `env` | string | required | `dev` or `prd` |
 | `name` | string | required | Function name from `devez.yaml` |
-| `ecr_repository_name` | string | required | e.g. `sandbox/dev/hello` |
+| `initial_image_uri` | string | required | Image the Lambda is **created** with. Usually `module.placeholder.image_uri`. Ignored after creation |
 | `architecture` | string | `arm64` | Must match the image build |
 | `memory` | number | `256` | MB |
 | `timeout` | number | `10` | Seconds |
@@ -60,10 +60,10 @@ The ECR repo must already contain **at least one image**. AWS can't create an im
 ## Design decisions
 
 **Who owns the code: CI, not Terraform.**
-On first create, the module picks the newest image in the repo. After that, `image_uri` is ignored by Terraform. CI deploys new code. Running `tofu apply` never rolls code back to an old image.
+The Lambda is created from `initial_image_uri` (the placeholder). After that, `image_uri` is ignored by Terraform. CI deploys the real code, pinned by digest (`repo@sha256:...`). Running `tofu apply` never rolls code back to the placeholder.
 
-**Pinned by digest, not tag.**
-The image is referenced as `repo@sha256:...`, the exact bytes, not a tag name.
+**Why a placeholder, not "latest image in the repo".**
+Until v0.7, the module looked up the newest image in the function's own ECR repo. A brand-new function had none, so you had to push an image by hand and apply twice. Starting from a shared placeholder makes one `tofu apply` enough. The endpoint answers 503 "waiting for first deploy" until CI ships the real code.
 
 **`publish = true` and the `live` alias.**
 Every code or config change creates a numbered version (1, 2, 3...). `live` points at one of them. Deploying means moving `live` forward; rolling back means moving it back. API Gateway always calls `live`, so it never needs to change.
@@ -77,9 +77,16 @@ If Lambda created it, logs would be kept forever and cost money. Creating it fir
 **`arm64` by default.**
 Graviton is cheaper per request than x86. The image must be built with `--platform linux/arm64`.
 
+## Upgrading from v0.2.0
+
+1. Set up the placeholder in the account (once).
+2. In your `module "lambda"` block: remove `ecr_repository_name`, add `initial_image_uri = module.placeholder.image_uri`, set `?ref=v0.8.0`.
+3. `tofu init` and `tofu plan`: existing Lambdas show **no changes**, because the image is ignored after creation.
+
 ## Gotchas
 
-- **Empty ECR repo → apply fails** with "no matching image found". Push an image first.
+- **Placeholder not pushed → apply fails** with an image-not-found error. Push it once per account (see placeholder docs).
+- **New function returns 503** until its first CI deploy. That's the placeholder, by design.
 - **Changing `architecture`** without rebuilding the image breaks the function.
 - **Secrets:** set values with `aws ssm put-parameter --type SecureString --name {secrets_path}/<name> ...`. Never through Terraform.
 
@@ -87,13 +94,13 @@ Graviton is cheaper per request than x86. The image must be built with `--platfo
 
 ```hcl
 module "lambda" {
-  source   = "git::https://github.com/The-Cool-Thing/devez-modules.git//modules/lambda-function?ref=v0.2.0"
+  source   = "git::https://github.com/The-Cool-Thing/devez-modules.git//modules/lambda-function?ref=v0.8.0"
   for_each = local.cfg.functions
 
   app                 = local.cfg.app
   env                 = local.cfg.env
   name                = each.key
-  ecr_repository_name = module.ecr[each.key].repository_name
+  initial_image_uri   = module.placeholder.image_uri
   memory              = try(each.value.memory, 256)
   timeout             = try(each.value.timeout, 10)
 }
